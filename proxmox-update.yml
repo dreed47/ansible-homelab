@@ -3,7 +3,7 @@
   hosts: proxmox_servers
   become: yes
   gather_facts: yes
-  #serial: 1
+  serial: 1
 
   tasks:
     - name: Check current Proxmox version before update
@@ -69,9 +69,8 @@
         reboot_timeout: 600
         pre_reboot_delay: 30
         post_reboot_delay: 60
-        reboot_timeout_sec: 600
         connect_timeout: 60
-        pre_reboot_message: "System is rebooting due to kernel or critical updates"
+        msg: "System is rebooting due to kernel or critical updates"
       when: reboot_required_file.stat.exists
       register: reboot_result
 
