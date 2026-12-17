@@ -15,12 +15,18 @@
       debug:
         msg: "Current Proxmox version: {{ pve_version_before.stdout }}"
 
+    # apt-get fails at once when dpkg is locked. lock_timeout only
+    # retries python-apt's lock, so it does not cover dist-upgrade.
+    # Wait out a lock. Any other failure stops this host immediately.
     - name: Update package cache and perform full dist-upgrade
       apt:
         update_cache: yes
         upgrade: dist
         cache_valid_time: 3600
       register: apt_result
+      retries: 10
+      delay: 30
+      until: "apt_result is succeeded or 'Could not get lock' not in (apt_result.msg | default(''))"
 
     - name: Show upgrade summary
       debug:
